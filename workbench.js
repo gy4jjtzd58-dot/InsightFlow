@@ -55,13 +55,14 @@ function drill(i){
 }
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,3500)}
 function saveWork(){
- storeDraft();let data={rows:all,skip,name,drafts:projectDrafts,prefs4,arch4:isArchive(),period4:$('period').value}
+ storeDraft();let data={themes5:snapshot5(),rows:all,skip,name,drafts:projectDrafts,prefs4,arch4:isArchive(),period4:$('period').value}
  download('InsightFlow-project.json',JSON.stringify(data))
 }
 async function restore(file){
  try{
  let data=JSON.parse((await file.text()).replace(/^\uFEFF/,''))
- if(!Array.isArray(data.rows)||!data.rows.length||data.rows.length>10000||!data.rows.every(x=>[x.text,x.product,x.version,x.day].every(t=>typeof t==='string'&&t.length<=3000)&&(!x.day||/^\d{4}-\d\d-\d\d$/.test(x.day))&&moods.includes(x.mood)&&topics.includes(x.topic)&&Number.isInteger(x.score)&&x.score>=0&&x.score<=5))throw Error()
+ let allowed5=parseConfig5(data).labels
+ if(!Array.isArray(data.rows)||!data.rows.length||data.rows.length>10000||!data.rows.every(x=>[x.text,x.product,x.version,x.day].every(t=>typeof t==='string'&&t.length<=3000)&&(!x.day||/^\d{4}-\d\d-\d\d$/.test(x.day))&&moods.includes(x.mood)&&allowed5.includes(x.topic)&&Number.isInteger(x.score)&&x.score>=0&&x.score<=5))throw Error()
  if(!data.drafts||typeof data.drafts!=="object"||Array.isArray(data.drafts)||!Object.values(data.drafts).every(s=>typeof s==="string"))data.drafts={};data.rows.forEach((x,i)=>x.id=i+1);data.skip=Number(data.skip)||0;init(data,String(data.name||file.name))
  }catch{ $('err').textContent='项目文件格式不正确。请使用本应用保存的 JSON。'}
 }

@@ -39,7 +39,7 @@ if(/^\d{5}(\.\d+)?$/.test(d))d=new Date((Math.floor(+d)-25569)*86400000).toISOSt
 d=d.split(/[ T]/)[0].replaceAll('/','-');if(!/^\d{4}-\d\d?-\d\d?$/.test(d))d=''
 else d=d.split('-').map(z=>z.padStart(2,'0')).join('-')
 s=/^[1-5](\.0)?星?$/.test(s)?+s[0]:0
-rows.push({id:rows.length+1,text:t,score:s,day:d,version:v,product:p,topic:topics.includes(tag)?tag:topicOf(t),mood:moods.includes(m)?m:moodOf(t,s)})}
+rows.push({id:rows.length+1,text:t,score:s,day:d,version:v,product:p,topic:originalTopics.includes(tag)?tag:topicOf(t),mood:moods.includes(m)?m:moodOf(t,s)})}
 if(!rows.length)throw Error('没有有效评论');return {rows,skip}}
 let currentPayload=''
 async function api(path,b){

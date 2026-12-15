@@ -7,15 +7,15 @@ function validParams(a){
 function readPrefs(data){
  let safe={}
  for(let [k,v] of Object.entries(data||{})){
-  if(/^[ah](?:[0-9]|1[01])$/.test(k)&&validParams(v))safe[k]=v
-  if(/^[ah](?:[0-9]|1[01])-\d{1,5}$/.test(k)&&v===true)safe[k]=true
+  if(/^[ah](?:[0-9]|[12][0-9])$/.test(k)&&validParams(v))safe[k]=v
+  if(/^[ah](?:[0-9]|[12][0-9])-\d{1,5}$/.test(k)&&v===true)safe[k]=true
  }
  return safe
 }
 function isArchive(){return $('boardData').value!=='own'}
 function rankFeedback(arch,period,rows,prefs){
- let prefix=arch?'h':'a',names=arch?archive4.topics.map(t=>t[0]):topics
- let data=arch?archive4.data.filter(x=>!period||x[1].slice(5,7)===period).map(([id,day,score,tags])=>({id,day,score,tags,bad:score<3})):
+ let prefix=arch?'h':'a',names=arch?(schemes5[1]?.map(r=>r.name)||archive4.topics.map(t=>t[0])):topics
+ let data=arch?archive4.data.filter(x=>!period||x[1].slice(5,7)===period).map(([id,day,score,tags])=>({id,day,score,tags:historyTags5(id,tags),bad:score<3})):
  rows.map(x=>({...x,bad:x.mood==='负面',tags:x.topic==='其他'?[]:[topics.indexOf(x.topic)]}))
  let untagged=data.filter(x=>!x.tags.length),bad=data.filter(x=>x.bad)
  let ranks=names.map((label,j)=>{
@@ -49,9 +49,10 @@ function renderBoard(){
  document.querySelector('.dataset').hidden=arch
  $('source').textContent=arch?'ChatGPT 公开评论  /  2023 年历史快照  /  2,058 条原始记录，去重后 2,030 条':name+'  /  工作区共 '+all.length+' 条，跟随当前筛选'
  $('scope4').textContent=arch?'按词表匹配 12 个主题，一条评论可命中多项。低星指 1–2 星，不代表每项都是投诉。关联原始文件后可本地查看正文。':'每条反馈取一个主主题，以明细页情绪为准。「其他」单列为未覆盖，修正后自动重算。'
+ if(arch&&schemes5[1])$('scope4').textContent='已应用 '+schemes5[1].length+' 个自定义主题 · 一条可命中多项。低星指 1–2 星。'
  $('kpis').innerHTML=[['样本量',n,arch?'条去重评论':'条筛选结果'],[arch?'低星评论':'负面反馈',bad.length,'占样本 '+pct(bad.length,n)],['主题覆盖率',pct(n-untagged.length,n),'已覆盖 '+(n-untagged.length)+' 条'],['待归类',untagged.length,'其中 '+k+' 条'+(arch?'低星':'负面')]].map(([label,v,note])=>'<article><small>'+label+'</small><strong>'+v+'</strong><small>'+note+'</small></article>').join('')
  $('leading').textContent=g?.n?g.label:'暂无可排序的负面信号'
- $('why4').textContent=g?.n?g.n+' 条'+(arch?'低星':'负面')+' × 严重度 '+g.impact+' × 把握度 '+g.trust+'% ÷ '+g.days+' 人日 = '+g.score.toFixed(2)+' 分。'+(arch&&g.j===1?'先分开核查验证码收不到和登录页面卡住两类情况。':'先核对原文，再决定是否进入排期。'):'请调整筛选，或检查尚未归类的反馈。'
+ $('why4').textContent=g?.n?g.n+' 条'+(arch?'低星':'负面')+' × 严重度 '+g.impact+' × 把握度 '+g.trust+'% ÷ '+g.days+' 人日 = '+g.score.toFixed(2)+' 分。'+(arch&&!schemes5[1]&&g.j===1?'先分开核查验证码收不到和登录页面卡住两类情况。':'先核对原文，再决定是否进入排期。'):'请调整筛选，或检查尚未归类的反馈。'
  $('jump4').hidden=!g?.n
  $('unclear').disabled=!untagged.length
  $('formula4').textContent='得分 = '+(arch?'低星':'负面')+'条数 × 严重度 × 把握度 ÷ 人日。可直接调整后三项，默认值仅作演示。点击主题核对并排除误判。'
@@ -131,7 +132,7 @@ const plans4=[
 ]
 function showPlan4(){
  const r=board.ranks[0]
- const [hypothesis,task,metric,guard]=plans4[board.arch?r.j:[9,7,5,2,6,4,8][r.j]]
+ const [hypothesis,task,metric,guard]=schemes5[+board.arch]?['「'+r.label+'」相关问题可能影响用户完成任务，请核查负面反馈与主题的关系。','根据关联反馈划分具体场景，复现最常见的阻断点，比较改进前后完成情况。','独立完成任务人数 / 尝试任务人数','误操作率、任务耗时']:plans4[board.arch?r.j:[9,7,5,2,6,4,8][r.j]]
  const ids=r.use.filter(x=>x.bad).slice(0,8).map(x=>'#'+x.id).join('、')
  $('planBody4').value=['# '+r.label+' · 验证计划', $('source').textContent,board.arch?($('period').value?'2023-'+$('period').value:'2023-05-18 至 2023-06-25')+' · '+archive4.source:'筛选 '+filters.concat('search').map(k=>$(k).value).filter(Boolean).join(' / '),
  '## 触发信号',r.n+' / '+r.use.length+' 条主题反馈为'+(board.arch?'低星':'负面')+'，本批共 '+board.data.length+' 条。编号示例 '+ids+'。请抽查原文并记录反例，排除无关条目。',

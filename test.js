@@ -2,8 +2,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs')
 global.window={scrollTo(){}}
 let els={}
 let buttons=Array.from({length:7},()=>({classList:{toggle(){}}})),panels=buttons.map(()=>({}))
-global.document={querySelector:k=>els[k]??={},getElementById:k=>els[k]??={value:'',close(){this.open=false},showModal(){this.open=true},append(){}},createElement:()=>({}),querySelectorAll:k=>k==='section'?panels:k==='nav button'?buttons:[]}
-let src=fs.readFileSync('InsightFlow4.html','utf8').split('<script>')[1].split('</script>')[0]
+global.document={querySelector:k=>els[k]??={},getElementById:k=>els[k]??={value:'',close(){this.open=false},showModal(){this.open=true},append(){},querySelector(){return {}},lastElementChild:{querySelector(){return {focus(){}}}}},createElement:()=>({}),querySelectorAll:k=>k==='section'?panels:k==='nav button'?buttons:[]}
+let src=fs.readFileSync('InsightFlow5.html','utf8').split('<script>')[1].split('</script>')[0]
 new Function('assert','fs',src+`
 setImmediate(async()=>{
 assert.equal(currentPage,6)
@@ -112,6 +112,62 @@ let results=evaluate(demoBase.rows)
 console.log(results.filter(x=>x.want.length&&x.oldOk).length,results.filter(x=>x.want.length&&x.newOk).length,results.filter(x=>!x.want.length&&x.oldOk).length,results.filter(x=>!x.want.length&&x.newOk).length)
 fs.writeFileSync('evaluation.json',JSON.stringify(results,null,2))
 assert.equal(results.length,16)
+// Theme lifecycle, manual overrides, archive evidence and project portability
+page(6)
+init(table([['评论内容','评分'],['快递太慢','1'],['质量很差','1'],['退款失败','1'],['配送超时','2'],['包装漏液','2']]),'电商')
+openThemes(false)
+for(let j=0;j<7;j++){chooseIndustry(j);assert.ok(preview5())}
+chooseIndustry(3)
+assert.deepEqual(preview5().result.counts.slice(0,3),[2,1,1])
+appendTheme()
+updateRule5(6,'name','破损包装');updateRule5(6,'keys','漏液，凹陷')
+assert.equal(preview5().result.missing,0)
+exportRules5()
+assert.equal(JSON.parse(output['InsightFlow-themes.json']).rules.length,7)
+applyThemes()
+assert.equal(all[0].topic,'物流配送')
+assert.equal(all[4].topic,'破损包装')
+assert.equal(board.ranks[0].n,2)
+edit(1,'topic','退款售后')
+openThemes(false);updateRule5(1,'name','售后保障');applyThemes()
+assert.equal(all[0].topic,'售后保障')
+openThemes(false);merge5(1,'2');applyThemes()
+assert.equal(all[0].topic,'商品质量')
+assert.equal(all[2].topic,'商品质量')
+openThemes(false);$('keep5').checked=false;applyThemes()
+assert.equal(all[0].topic,'物流配送')
+openThemes(true);updateRule5(1,'name','账号校验');applyThemes()
+assert.equal(board.ranks[0].n,152)
+assert.equal(board.ranks[0].label,'账号校验')
+changeRank(1,2,4)
+openThemes(true);dropRule5(0);applyThemes()
+assert.equal(board.ranks.find(r=>r.label==='账号校验').days,4)
+openThemes(true);draft5.push({name:'发热记录',keys:['发热'],base:[]})
+if(sourceText){
+ assert.ok(preview5().result.counts.at(-1)>0)
+ applyThemes();sourceText=null
+ openThemes(true);assert.ok(preview5().result.counts.at(-1)>0)
+}else assert.equal(preview5(),undefined)
+closeThemes()
+saveWork()
+let round5=output['InsightFlow-project.json']
+assert.ok(!round5.includes(sessionKey))
+init(table([['评论内容'],['一条评论']]),'全新批次')
+await restore({text:async()=>round5})
+assert.equal(all[0].topic,'物流配送')
+assert.equal(board.ranks.find(r=>r.label==='账号校验').days,4)
+assert.equal(board.ranks.find(r=>r.label==='账号校验').n,152)
+assert.ok(!validName5('<img>'))
+openThemes(false);themeTab(2);$('numThemes').value='5';discover5()
+assert.ok(aiBatch5.length>0&&draft5.length<=5)
+assert.ok(preview5())
+assert.throws(()=>named5('[]',draft5,aiBatch5.length))
+assert.ok(named5(JSON.stringify(aiBatch5.map(x=>'测试'+x.id)),draft5,aiBatch5.length))
+assert.throws(()=>normalize5([draft5[0],draft5[0]],false))
+closeThemes()
+const samples5=proposals5(publicData().rows,false,10)
+assert.ok(samples5.length>0)
+console.log(samples5.map(x=>x.name))
 console.log('OK')
 }` + ')')(assert,fs)
 

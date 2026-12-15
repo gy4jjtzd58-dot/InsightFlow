@@ -38,7 +38,7 @@ function searchDocs(rows,q){
  return rows.map(x=>{
   let ws=grams(x.text.slice(0,1200)),both=[...tokens].filter(w=>ws.has(w)),cs=concepts(x.text)
   let exact=both.filter(w=>!['什么','有什','怎么','用户','如何','问题','反馈','不满','哪些','为什么','情况','建议','希望','可以','需要','想要','当前','主要','原因','是否','使用','投诉','最近','功能','关于','一下'].includes(w))
-  let match=cs.filter(k=>wanted.includes(k)),theme=tags.includes(x.topic)||(q.includes('文件')&&x.topic==='文件处理')
+  let match=cs.filter(k=>wanted.includes(k)),theme=(schemes5[0]&&q.includes(x.topic)&&x.topic!=="其他")||tags.includes(x.topic)||(q.includes('文件')&&x.topic==='文件处理')
   let cosine=exact.reduce((a,w)=>a+weight(w),0)/(queryNorm*norm(ws))
   let score=0.48*match.length+0.28*theme+cosine
   if(match.some(k=>conceptSets[k][0]===x.topic))score+=0.08
@@ -78,7 +78,7 @@ function investigate(rows,q,opts={}){
  trace.push('选取 '+refs.length+' 条证据')
  let advice=''
  if(!refs.length)advice='没有找到符合条件的反馈。试试更具体的词，或放宽筛选。'
- else if(dim==='topic'&&target==='负面'&&g[0]?.m)advice='建议先核查「'+g[0].k+'」。'+suggestions[topics.indexOf(g[0].k)]
+ else if(dim==='topic'&&target==='负面'&&g[0]?.m)advice='建议先核查「'+g[0].k+'」。'+(suggestions[originalTopics.indexOf(g[0].k)]||'请复核用户场景及关联证据。')
  if(g.some(e=>e.n<10))advice+='\n部分分组不足 10 条，仅用于发现线索。'
  let payload=JSON.stringify({source:refs.some(r=>source(r.x))?'公开评论摘要，按编号引用，不能逐字引用':'导入反馈',question:mask(q.slice(0,500)),stats:mask(stats.slice(0,2000)),evidence:refs.map(({x})=>[x.id,mask(x.text.slice(0,450))])})
  return {answer:stats+'\n\n'+advice,ids:refs.map(r=>r.x.id),refs,trace,payload}
@@ -86,7 +86,7 @@ function investigate(rows,q,opts={}){
 async function generate(payload){
  let response
  try{
- response=await fetch(location.protocol==='file:'?'https://api.dify.ai/v1/workflows/run':'/workflow',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey},body:JSON.stringify({inputs:{payload},response_mode:'blocking',user:'insightflow-local'}),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(95000)})
+ response=await fetch((location.protocol==='file:'||location.hostname.endsWith('.github.io'))?'https://api.dify.ai/v1/workflows/run':'/workflow',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey},body:JSON.stringify({inputs:{payload},response_mode:'blocking',user:'insightflow-local'}),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(95000)})
  }catch(e){throw Error('连接失败或浏览器限制跨域。请用 Start.cmd 打开本地服务版，或复制证据到工作室。')}
  if(!response.ok)throw Error(({401:'密钥无效，请核对应用密钥。',403:'API 未开启或拒绝访问。',429:'当前限流或额度不足，请检查 Dify。'})[response.status]||'服务返回 '+response.status+'，请检查工作流日志。')
  let data=(await response.json()).data
