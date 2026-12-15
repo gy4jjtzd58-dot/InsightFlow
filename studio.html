@@ -1,0 +1,12 @@
+<section hidden>
+<div class="studio-head">
+<div class="split"><div><h2>把相似反馈整理成产品需求</h2><small>跟随上方筛选，最多分析前 400 条。按负面条数排序，单条反馈单列待核实。</small></div><div class="row"><select aria-label="聚类粒度" id="similarity" onchange="$('ranked').innerHTML='';regroup()"><option value=".50">标准聚类</option><option value=".72">更细分</option><option value=".35">更宽泛</option></select><button id="deep" onclick="neural()">加载 BGE 中文模型</button></div></div>
+<div class="row" style="margin-top:14px"><input id="semanticQuery" maxlength="180" placeholder="输入使用场景，例如「键盘选字前就上屏」" onkeydown="if(event.key==='Enter')findSimilar()"><button onclick="findSimilar()">向量检索</button><b id="modelMsg"></b></div>
+<small>默认使用离线 LSA。可选 BGE 首次从 jsDelivr 和 Hugging Face 下载运行组件及模型，文本在浏览器内编码。</small><div id="ranked"></div>
+</div>
+<div class="labgrid"><article><div class="split"><h2>需求分组</h2><small>按反馈聚类</small></div><div id="clusterList"></div></article>
+<article><h2 id="evidenceTitle"></h2><small>勾选用于撰写需求的证据</small><div id="members"></div></article>
+<article><div class="split"><h2>需求文档 · PRD</h2><button class="primary" id="makePrd" onclick="writePRD()">生成草案</button></div>
+<div id="actionMsg"></div><textarea id="prd" rows="17" oninput="storeDraft()" placeholder="先选择证据，再点击「生成草案」。可直接编辑，保存项目时一并保留。"></textarea><div class="split"><button id="enrich" onclick="enrichPRD()">Dify 补充建议</button><button onclick="exportPRD()">下载 Markdown</button></div>
+<small>补充建议会发送所选反馈的数量及前 8 条摘录，可能消耗额度。请先确认内容可分享。</small></article></div>
+</section>

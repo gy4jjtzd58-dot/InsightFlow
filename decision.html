@@ -1,0 +1,14 @@
+<section hidden id="decide">
+<div class="split choose"><div class="row"><select id="boardData" aria-label="排序数据集" onchange="renderBoard()"><option value="archive">ChatGPT · 历史样本</option><option value="own">工作区 · 当前筛选</option></select><select id="period" aria-label="统计时间" onchange="renderBoard()"><option value="">全期 · 2023.05.18 – 06.25</option><option value="05">5 月 18 – 31 日</option><option value="06">6 月 1 – 25 日</option></select></div><div class="row" id="archiveTools"><a id="origin" target="_blank" rel="noreferrer">公开数据源 ↗</a><input type="file" id="original" hidden accept=".csv" onchange="attachArchive(this.files[0]);this.value=''"><button id="bindText" onclick="if(sourceText){sourceText=null;this.textContent='关联原始 CSV'}else $('original').click()" >关联原始 CSV</button></div></div>
+<small id="scope4"></small>
+<div id="kpis" class="cards"></div>
+<div class="focus4 split"><div><small>建议优先核查</small><h2 id="leading"></h2><p id="why4"></p></div><div class="row" id="jump4"><button onclick="showRows(board.ranks[0].j)">核对证据</button><button class="primary" onclick="showPlan4()">验证计划 →</button></div></div>
+<article class="rankbox">
+<div class="split"><h2>需求优先级</h2><div class="row"><button onclick="resetRank()">恢复默认参数</button><button onclick="showRows(-1)" id="unclear">未覆盖明细</button></div></div>
+<p class="sub" id="formula4"></p>
+<div id="rankTable" class="scroll"></div>
+<details><summary>如何使用这个分数？</summary><p>先看原文，确认评分是否真的与这个主题有关。严重度从 1（轻微不便）到 5（核心任务阻断）。把握度取决于是否能复现、是否有多方证据。人日是预估工作量。默认 3、70%、3 人日只是便于比较的假设。请与研发核实，涉及重大风险的事项单独升级。</p><p>同分时依次比较负面条数和原始主题顺序。保存项目会记录参数与排除项。更换工作区批次前请先保存。</p></details>
+</article>
+</section>
+<dialog id="plan4"><div class="split"><h2>验证计划 · 可编辑草案</h2><button onclick="$('plan4').close()">关闭</button></div><small>按当前第一名和场景模板生成。请先确认原文，再补充业务口径。编辑内容需单独下载保留。</small><textarea id="planBody4" aria-label="验证计划草案" rows="16"></textarea><button class="primary" onclick="download('InsightFlow-验证计划.md',$('planBody4').value)">下载验证计划</button></dialog>
+<dialog id="proof4"><div class="split"><h2 id="proofTitle"></h2><button onclick="$('proof4').close()">关闭</button></div><p id="proofNote" class="sub"></p><div id="proofList"></div><div class="split"><button id="prev4" onclick="showRows(openJ,proofPage-1)">上一页</button><small id="proofNum"></small><button id="next4" onclick="showRows(openJ,proofPage+1)">下一页</button></div></dialog>

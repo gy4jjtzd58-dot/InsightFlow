@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InsightFlow · AI 产品项目作品集</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f7;color:#162542;font:16px/1.72 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:26px auto}article{background:white;padding:5% 6%;margin-bottom:24px;border-radius:16px}header,footer,.row{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}header,footer{font-weight:bold;color:#5a51ca;font-size:13px;letter-spacing:1.5px}footer{margin-top:28px;border-top:1px solid #e2e7f0;padding-top:14px}h1{font-size:clamp(29px,4.4vw,45px);line-height:1.32;letter-spacing:-1px;margin:32px 0 16px}h2{font-size:23px;margin:28px 0 10px;line-height:1.5}p{margin:9px 0}small,.note{font-size:14px;color:#50637e}strong,a{color:#4e43c8}button{background:#edf0ff;color:#493bc1;border:0;padding:9px 16px;border-radius:8px;cursor:pointer}.hero{background:#172944;color:white;border-radius:14px;display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0;padding:22px;gap:16px}.hero b{display:block;font-size:32px}.hero small{color:#d1dcf1}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;border-bottom:1px solid #dae1ef;padding:10px 8px;vertical-align:top}th{background:#f3f5fa}td:first-child{font-weight:600}aside{margin:18px 0;padding:18px 22px;border-left:4px solid #7265e0;background:#f3f3ff;border-radius:0 10px 10px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols div{background:#f3f6fa;padding:17px;border-radius:12px}.metric{display:grid;grid-template-columns:145px 1fr 65px;gap:12px;align-items:center;margin:12px 0}.metric div{background:#eff2fa;border-radius:6px}.metric span{height:12px;border-radius:6px;background:#94a5c8;display:block}input{accent-color:#5548d7;max-width:100%}a{overflow-wrap:anywhere}
+@media(max-width:650px){body{font-size:15px}main{margin:0}.cols{grid-template-columns:1fr}.hero{padding:14px;gap:8px}.hero b{font-size:24px}table{font-size:13px}td,th{padding:7px 4px}.metric{grid-template-columns:120px 1fr 50px}}
+@page{size:A4;margin:16mm}@media print{body{font-size:11pt;background:white}main,article{margin:0;padding:0}article+article{break-before:page}header button,input{display:none}h1{font-size:25pt;margin:18px 0 10px}h2{font-size:15pt;margin:18px 0 7px}td,th,small,.note{font-size:10pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.hero{margin:16px 0}aside,.cols div{padding:12px}footer{margin-top:14px}}
+</style></head><body><main>
+<article><header>INSIGHTFLOW　/　AI 产品个人项目<button onclick="window.print()">打印或保存为 PDF</button></header>
+<h1>两千条用户评论里，<br>下个版本应该先解决什么？</h1>
+<p>版本评审前，产品经理需要从分散的抱怨里找出能复现、值得投入的问题，还要向研发解释取舍。InsightFlow 把每个候选需求连回反馈编号，让团队可以当场调整假设，看到排序怎么变。</p>
+<div class="hero"><div><b>2,030</b><small>历史评论去重后</small></div><div><b>503</b><small>1–2 星评论</small></div><div><b>43.2%</b><small>预设主题覆盖率</small></div></div>
+<h2>从一次版本评审倒推设计</h2>
+<p>目标用户是负责消费类 AI 产品的产品经理和用户运营。假设他们最花时间的是合并不同说法、核查证据、解释为什么值得做。这个假设来自任务拆解，尚待用户访谈验证。</p>
+<table><tr><th>可选做法</th><th>适合的任务</th><th>本项目的设计取舍</th></tr><tr><td>表格透视</td><td>复算条数、比例和趋势</td><td>保留明确的分母与导出，补充相似表达检索。</td></tr><tr><td>直接让模型总结</td><td>快速阅读小批反馈</td><td>先由程序统计，再给模型有限证据，便于检查来源。</td></tr><tr><td>人工逐条研读</td><td>辨别语境、反讽和影响</td><td>先展示候选组，允许排除误判，保留未归类入口。</td></tr></table>
+<h2>发现一个容易被忽略的问题</h2>
+<p>12 个主题只覆盖了 877 条评论。1,153 条未覆盖评论中，还有 180 条是低星。若只读排行榜，就会漏看超过三分之一的低星评论。产品因此单列未覆盖明细，优先显示低星记录。</p>
+<aside><b>验证方法</b>　计划让产品经理分别用表格和原型处理难度相近的两批评论，交换使用顺序。比较产出三个有证据的候选需求所需时间，同时由另一人核对证据相关性。尚未开展，暂无节省工时结论。</aside>
+<footer>01　/　用户与场景<span>个人原型 · AI 辅助开发</span></footer></article>
+<article><header>INSIGHTFLOW　/　PRODUCT DECISION</header><h1>把优先级变成可以讨论的假设</h1>
+<p>在历史样本里，「设备兼容与横屏」被提到 220 次，比「登录与验证」更多。若把范围收窄到低星评论，顺序反了过来。</p>
+<table><tr><th>主题</th><th>提及</th><th>低星提及</th><th>主题内低星占比</th></tr><tr><td>登录与验证</td><td>191</td><td>152</td><td>79.6%</td></tr><tr><td>设备兼容与横屏</td><td>220</td><td>50</td><td>22.7%</td></tr><tr><td>回答可信度</td><td>107</td><td>41</td><td>38.3%</td></tr></table>
+<p class="note">多标签可重叠。低星来自整条评论的评分，无法直接判断用户因哪个主题打低分。每条评论也不等于一个独立用户。</p>
+<h2>如果解决登录问题需要更多时间呢？</h2>
+<p>用低星条数近似反馈规模，乘以严重度与把握度，再除以工作量。暂设严重度均为 3，把握度均为 70%，设备适配固定为 3 人日。</p>
+<aside><div class="row"><label for="days">登录与验证工作量　<b id="d">3 人日</b></label><input type="range" min="1" max="20" value="3" id="days" oninput="update()"></div><p id="out">登录与验证 106.40 分，设备兼容与横屏 35.00 分。优先核查登录与验证。</p></aside>
+<p>当登录工作量从 3 调到 12 人日，得分降至 26.60，设备适配升至首位。两项的交叉点为 9.12 人日。下一步应请研发拆分登录问题的成本，检查是否存在可以独立上线的小改动。</p>
+<h2>把高分候选拆成可验证的问题</h2>
+<div class="cols"><div><b>先确认阻断点</b><p>历史记录 #2030 提到验证码收不到，#500 涉及登录页键盘无法调起。两条都指向登录，却需要不同的研发排查路径。</p></div><div><b>再定义成功标准</b><p>按登录渠道拆分，观察发起登录后 5 分钟内成功的去重用户占比，同时监控人均验证码发送次数和异常注册率。</p></div></div>
+<p class="note">以上为历史样本转述与验证设计。数据没有登录日志，不能从评论反推真实登录成功率或版本因果效应。</p>
+<footer>02　/　产品取舍<span>样本周期 2023.05.18 – 06.25</span></footer></article>
+<article><header>INSIGHTFLOW　/　AI EVALUATION</header><h1>检索能找到证据吗？</h1>
+<p>在独立抽出的 60 条低至中评分评论中，用相同的 12 条英文查询比较三种策略。10 题有同主题记录，另 2 题检验没有证据时能否返回空结果。</p>
+<h2>有证据的题中，前三条至少命中一条的题数</h2>
+<div class="metric">TF-IDF 余弦<div><span style="width:30%"></span></div><b>3 / 10</b></div>
+<div class="metric">BM25<div><span style="width:30%"></span></div><b>3 / 10</b></div>
+<div class="metric">BM25 + 主题词<div><span style="width:70%;background:#6050d9"></span></div><b>7 / 10</b></div>
+<p>三种方法的 MRR@3 分别为 0.30、0.30、0.65。它衡量第一条相关证据出现得有多靠前，第一名计 1 分，第二名计 0.5 分，前三都没有计 0 分。</p>
+<aside><b>一次改进</b>　用 “app keeps freezing” 检索卡死问题，BM25 的前三条全部不相关。把同主题表达加权后，前三条都进入标注集合，涵盖卡顿和冻结。<br><br><b>一个反例</b>　“copy text” 命中了键盘异常 #500。这满足宽泛的输入编辑主题，却不能证明用户复制失败。下次评测应把主题相似和直接支持结论分开。</aside>
+<h2>为什么保留人工确认？</h2>
+<p>“上传图片”和“响应慢”均无匹配标注，三种策略都返回了结果，正确拒答为 0 / 2。自动生成结论容易把这些弱相关评论当作依据。下一轮计划新增无关查询，在开发集选阈值，再用全新题集验证误召回率。</p>
+<p class="note">固定种子 479，排除前 310 行，从评分 1–3 星、含至少连续三个英文字母的去重样本中抽取。AI 助手单次按主题标注，未双人复核。三种方法使用相同候选集。试验仅评价离线检索，不外推到 BGE、Dify 或最终回答质量。</p>
+<footer>03　/　离线评测<span>12 个查询 · 60 条候选</span></footer></article>
+<article><header>INSIGHTFLOW　/　DEMO GUIDE</header><h1>从反馈到需求文档的三分钟演示</h1>
+<table><tr><th>时间</th><th>现场操作</th><th>说明的产品判断</th></tr><tr><td>0–45 秒</td><td>打开需求排序，点击登录主题核对编号。</td><td>保留未覆盖项，避免低星信号被漏掉。</td></tr><tr><td>45–90 秒</td><td>把登录改成 12 人日，打开验证计划。</td><td>展示成本改变优先级，明确主指标和护栏。</td></tr><tr><td>90–135 秒</td><td>进入检索评测，展开逐题结果。</td><td>解释主题命中和真正回答问题的差别。</td></tr><tr><td>135–180 秒</td><td>进入需求工作台，勾选 Kimi 中文输入证据，生成草案。</td><td>切换到独立的 21 条中文摘要，演示人工选择证据与需求验收。</td></tr></table>
+<h2>AI 在哪一步发挥作用？</h2>
+<p>历史排序使用固定词表与可复算的公式。中文工作区支持 CSV、XLSX 和粘贴导入，本地执行去重、统计和词片检索。需求工作台用 LSA 或可选 BGE 向量组织相似反馈。启用 Dify 后，模型可对检索证据做解读或补充需求建议。</p>
+<p>智能选工具模式允许模型从有限工具中选择统计、比较或检索，交给本地程序执行。这是单步工具路由。向量检索后再把证据送给模型生成解读时，才构成检索增强生成流程。离线草案使用模板。</p>
+<h2>版本迭代</h2>
+<p>从反馈分类和版本复盘开始，加入带编号的检索问答，再把相似反馈分组并生成可编辑的需求草案。第四版加入历史样本、成本敏感性分析、误判排除和留出评测。</p>
+<h2>数据与可复现性</h2>
+<p class="note">历史数据来自 <a href="https://github.com/SaloniJhalani/ChatGPT-Reviews-Sentiment-Analysis/blob/main/data/chatgpt_reviews.csv">SaloniJhalani / chatgpt_reviews.csv</a>。2,058 条按归一化正文去重，保留 2,030 条。快照保留编号、日期、星级和主题。源码包含抽样脚本、标注和测试。中文摘要与模拟版本数据分别用于演示，不混入上述统计。</p>
+<footer>04　/　演示路线<span>InsightFlow 4.0</span></footer></article></main>
+<script>function update(){let n=+document.getElementById('days').value,s=152*3*.7/n;document.getElementById('d').textContent=n+' 人日';document.getElementById('out').textContent='登录与验证 '+s.toFixed(2)+' 分，设备兼容与横屏 35.00 分。优先核查'+(s>35?'登录与验证':'设备兼容与横屏')+'。'}</script></body></html>

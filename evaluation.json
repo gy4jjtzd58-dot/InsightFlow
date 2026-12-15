@@ -1,0 +1,229 @@
+[
+  {
+    "q": "发不上去",
+    "want": [
+      1,
+      11,
+      13,
+      24
+    ],
+    "prev": [],
+    "now": [
+      1,
+      11,
+      13
+    ],
+    "oldOk": false,
+    "newOk": true
+  },
+  {
+    "q": "文档解析",
+    "want": [
+      18
+    ],
+    "prev": [
+      18,
+      1,
+      8
+    ],
+    "now": [
+      18,
+      1,
+      8
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "健忘",
+    "want": [
+      9,
+      17
+    ],
+    "prev": [
+      4,
+      9,
+      16
+    ],
+    "now": [
+      9,
+      17
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "找回旧对话",
+    "want": [
+      4,
+      16
+    ],
+    "prev": [
+      4,
+      9
+    ],
+    "now": [
+      4,
+      16,
+      27
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "瞎编引用",
+    "want": [
+      21
+    ],
+    "prev": [],
+    "now": [
+      21,
+      26
+    ],
+    "oldOk": false,
+    "newOk": true
+  },
+  {
+    "q": "乱答事实",
+    "want": [
+      26
+    ],
+    "prev": [
+      26,
+      3,
+      10
+    ],
+    "now": [
+      26,
+      21
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "方言听不懂",
+    "want": [
+      29
+    ],
+    "prev": [],
+    "now": [
+      29,
+      2,
+      12
+    ],
+    "oldOk": false,
+    "newOk": true
+  },
+  {
+    "q": "反应迟缓",
+    "want": [
+      30
+    ],
+    "prev": [],
+    "now": [
+      30,
+      11,
+      7
+    ],
+    "oldOk": false,
+    "newOk": true
+  },
+  {
+    "q": "字号调整",
+    "want": [
+      28
+    ],
+    "prev": [
+      28
+    ],
+    "now": [
+      28
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "暗色模式",
+    "want": [
+      19
+    ],
+    "prev": [
+      19
+    ],
+    "now": [
+      19
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "账户登不上",
+    "want": [
+      5
+    ],
+    "prev": [],
+    "now": [
+      5,
+      25
+    ],
+    "oldOk": false,
+    "newOk": true
+  },
+  {
+    "q": "附件超过十兆",
+    "want": [
+      23
+    ],
+    "prev": [
+      23,
+      1,
+      8
+    ],
+    "now": [
+      23,
+      1,
+      8
+    ],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "退款",
+    "want": [],
+    "prev": [
+      5,
+      25
+    ],
+    "now": [],
+    "oldOk": false,
+    "newOk": true
+  },
+  {
+    "q": "蓝牙耳机断连",
+    "want": [],
+    "prev": [],
+    "now": [],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "地图导航",
+    "want": [],
+    "prev": [],
+    "now": [],
+    "oldOk": true,
+    "newOk": true
+  },
+  {
+    "q": "闪退",
+    "want": [],
+    "prev": [
+      7,
+      22,
+      30
+    ],
+    "now": [],
+    "oldOk": false,
+    "newOk": true
+  }
+]

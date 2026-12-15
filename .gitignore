@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env*
+*.key
+chatgpt_reviews.csv
+InsightFlow-project*.json
