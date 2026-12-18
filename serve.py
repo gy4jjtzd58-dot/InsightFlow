@@ -1,7 +1,7 @@
 import json,re,urllib.request,urllib.error,threading,webbrowser,secrets
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from pathlib import Path
-PAGE=Path(__file__).with_name('InsightFlow-Dawn.html').read_bytes()
+PAGE=Path(__file__).with_name('InsightFlow.html').read_bytes()
 class Handler(BaseHTTPRequestHandler):
     def send(self,status,body,kind='application/json'):
         self.send_response(status)

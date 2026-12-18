@@ -3,7 +3,7 @@ global.window={scrollTo(){}}
 let els={}
 let buttons=Array.from({length:7},()=>({classList:{toggle(){}}})),panels=buttons.map(()=>({}))
 global.document={querySelector:k=>els[k]??={},getElementById:k=>els[k]??={value:'',close(){this.open=false},showModal(){this.open=true},append(){},querySelector(){return {}},lastElementChild:{querySelector(){return {focus(){}}}}},createElement:()=>({}),querySelectorAll:k=>k==='section'?panels:k==='nav button'?buttons:[]}
-let src=fs.readFileSync('InsightFlow-Dawn.html','utf8').split('<script>')[1].split('</script>')[0]
+let src=fs.readFileSync('InsightFlow.html','utf8').split('<script>')[1].split('</script>')[0]
 new Function('assert','fs',src+`
 setImmediate(async()=>{
 assert.equal(currentPage,0);$('boardData').value='archive';page(6)

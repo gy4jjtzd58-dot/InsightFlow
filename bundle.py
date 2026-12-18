@@ -5,6 +5,6 @@ js='\n'.join(read(s+'.js') for s in ['analysis','planner','workbench','vectors',
 h=read('ui.html').replace('/* IMPORT */',read('import.js')).replace('/* METHODS */',js).replace('/* STUDIO */',read('studio.css')+read('decision.css')+read('themes.css')+read('dawn-native.css')+read('dawn.css')+read('semantic.css')).replace('<!-- STUDIO -->',read('studio.html')+read('decision.html')+read('themes.html')+read('semantic.html'))
 dawn='if (typeof document.addEventListener === "function") {\n'+read('dawn-native.js')+'\n'+read('dawn.js')+'\n}'
 h=h.replace('/* DAWN */',dawn)
-(p/'InsightFlow-Dawn.html').write_text(h,'utf8')
+(p/'InsightFlow.html').write_text(h,'utf8')
 
 (p/'index.html').write_text(h,'utf8')
