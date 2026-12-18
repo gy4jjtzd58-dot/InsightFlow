@@ -13,7 +13,7 @@ async function answerMatches(){
  }catch(e){node.textContent=e.message}finally{delete node.dataset.busy}
 }
 function publicData(){
- return {rows:fieldSample.data.map((x,i)=>({id:i+1,product:x.product,text:x.text,score:0,version:'',day:'',mood:x.mood,topic:intents[intentOf(x.text)]?.[1]||topicOf(x.text),publicId:i+1})),skip:0}
+ return {rows:fieldSample.data.map((x,i)=>({id:i+1,product:x.product,text:x.text,score:0,version:'',day:'',mood:'待分析',topic:'其他',publicId:i+1})),skip:0}
 }
 function source(x){
  let ref=fieldSample.data[Number(x.publicId)-1]
@@ -23,9 +23,9 @@ function attribution(x){
  let ref=source(x)
  return ref?'　<a href="'+ref.url+'" target="_blank" rel="noopener">App Store · '+ref.date+' ·  摘要 ↗</a>':''
 }
-function openPublic(){init(publicData(),'公开评论摘要 · 4 款应用');page(5)}
+function openPublic(){init(publicData(),'公开评论摘要 · 4 款应用');page(0)}
 let corpus=[],embedding=null,modelWorker=null,sets=[],chosen=[],activeSet=0,projectDrafts={},epoch=0,engineVersion=0
-const draftKey=()=>chosen.map(x=>x.id).sort((a,b)=>a-b).join(',')
+const draftKey=()=> (chosen[0]?.focus6?'v6/'+chosen[0].focus6+'/':'')+chosen.map(x=>x.id).sort((a,b)=>a-b).join(',')
 function storeDraft(){
  if(chosen.length)projectDrafts[draftKey()]=$('prd').value
 }
@@ -35,15 +35,15 @@ function invalidate(){
 }
 function studio(){
  if(embedding)return
- corpus=rs.slice(0,400)
+ corpus=pool6(rs).slice(0,400)
  embedding=latent(corpus)
  regroup()
 }
 function regroup(){
  storeDraft()
  let threshold=Number($('similarity').value||.50)
- sets=clusters(corpus,embedding,threshold)
- $('modelMsg').textContent=embedding.kind+' · '+embedding.dim+' 维 · '+corpus.length+' 条'+(rs.length>400?'（仅取筛选后的前 400 条）':'')+' · '+sets.length+' 组'
+ let semantic=sets6(pool6(rs));$('similarity').hidden=!!semantic;sets=semantic||[]
+ $('modelMsg').textContent=embedding.kind+' · '+embedding.dim+' 维 · '+corpus.length+' 条'+(rs.length>400?'（向量检索限前 400 条，需求分组统计全部）':'')+' · '+sets.length+' 组'
  $('clusterList').innerHTML=sets.map((g,i)=>'<button class="cluster" onclick="focusSet('+i+')"><b>'+esc(g.title)+'</b><small>'+g.items.length+' 条反馈　'+g.n+' 条负面</small></button>').join('')||'当前筛选没有反馈。'
  focusSet(0)
 }
@@ -56,34 +56,22 @@ function focusSet(i){
 }
 function selectEvidence(){
  storeDraft()
- chosen=[...document.querySelectorAll('#members input:checked')].map(el=>all[+el.value-1])
+ chosen=[...document.querySelectorAll('#members input:checked')].map(el=>sets[activeSet].items.find(x=>x.id===+el.value))
  refreshDraft()
 }
 function refreshDraft(){
+ window.dawn?.evidence()
  $('prd').value=projectDrafts[draftKey()]||'';$('prd').disabled=!chosen.length
  $('actionMsg').textContent='已选 '+chosen.length+' 条。可取消与需求无关的证据。'
+ $('pro63').disabled=!chosen.length||writing63;$('undo63').hidden=previous63?.key!==draftKey()||previous63.e!==epoch
  $('makePrd').disabled=!chosen.length
  $('enrich').disabled=!chosen.length
-}
-function brief(evidence,title,intent){
- const recipes={
-  0:['使用中文输入法撰写长问题时，选字前的拼音可能残留或被提交。','输入法组合期间不触发发送和自动补全。选字确认后只保留最终文本；用户再次按回车才发送。','覆盖标点后选字、中英混排、连续输入、撤销、粘贴和按 Esc 取消组合。逐项检查预期文本与实际发出的内容。','无误输入率','文本与预期完全一致的用例数','完成的输入回归用例数','英文回车发送成功率','不要采集用户键入的原文，测试使用合成文本。'],
-  1:['在授权与客户端返回之间，用户可能无法判断登录是否完成。','显示待扫码、待授权、已过期和已登录状态。失败时保留当前内容，允许刷新二维码。','分别模拟过期、拒绝授权、断网重试和重复回调。确认错误状态可恢复且没有重复登录。','登录完成率','成功建立会话的登录尝试数','有效发起登录的尝试数','重复授权次数','不记录验证码、令牌或二维码。'],
-  2:['用户在领取或使用权益时对状态变化缺乏解释。','明确当前账户、权益状态和无法使用的原因，提供核查入口。','覆盖切换账户、活动结束、重复领取和网络超时。','权益核验完成率','成功返回有效权益状态的请求数','发起的核验请求数','重复核销数','不在界面明示完整账户。'],
-  3:['用户追问时需要保持主题，同时应能控制是否沿用前文。','允许用户查看和取消本次沿用的上下文。信息不充分时先确认指代。','用带省略的追问、话题切换和关闭上下文三个场景回放。','追问承接准确率','人工判定正确承接的追问数','标注过的追问总数','错误沿用率','跨会话信息应由用户选择。'],
-  5:['文件处理失败可能导致用户重新选取材料。','展示失败阶段及原因，文件仍有效时允许重试，并避免重复提交。','覆盖断网、格式不支持、过大文件和重试成功。','文件处理成功率','完成处理的独立任务数','有效发起的独立任务数','重复处理率','避免记录原文件。'],
-  6:['用户需要确认回答中的事实能否复核。','为关键事实展示可访问的证据；证据不足时说明缺口。','准备有答案、答案冲突和查无资料的题目逐条核对。','事实支持率','有证据支持的事实条数','核验的事实总条数','无依据断言率','核查出处是否支持结论。']
- }
- const set=recipes[intent]||['结合下面的反馈复现「'+title+'」涉及的任务，确认最主要的阻碍。','先针对所选反馈中的首个场景做可交互原型，提供清晰的操作反馈和可撤销的下一步。','以证据中的任务为测试脚本，分别验证正常操作、中途取消和异常恢复。','任务完成率','按预期完成任务的次数','有效任务尝试次数','中途退出率','先验证用户是否愿意采用改动。']
- let [issue,change,test,metric,num,den,guard,risk]=set
- let product=[...new Set(evidence.map(x=>x.product||'未标产品'))].join('、')
- return ['# '+product+'｜'+title+' · 产品需求草案','## 背景与范围','来源批次：'+name+'。本次选取 '+evidence.length+' 条反馈，其中 '+neg(evidence)+' 条负面。选样仅用于发现问题，不能代表用户总体或当前版本。','## 证据',evidence.map(x=>{let ref=source(x);return '- [#'+x.id+'] '+x.product+' · '+(ref?'公开评论摘要 '+ref.date:'导入内容')+'　'+x.text.replace(/\s+/g,' ').slice(0,380)}).join('\n'),...([...new Set(evidence.filter(source).map(x=>x.product))].length?['## 来源',...[...new Set(evidence.filter(source).map(x=>x.product))].map(k=>'['+k+' 评论页]('+fieldSample.sources[k]+')')]:[]),'## 待验证的问题',issue,'## 最小改动建议',change,'## 验收场景',test,'## 衡量方式',metric+' = '+num+' ÷ '+den+'。用同样的任务和样本比较新旧方案，先测基线，再确定目标。同步观察'+guard+'。','## 上线前验证',risk+' 若新流程损害核心任务，回退到旧方案。优先级待评估影响面与实现成本。'].join('\n\n')
 }
 function writePRD(){
  if(!chosen.length)return
  if($('prd').value&&!confirm('用新的本地草案替换当前编辑内容？'))return
  $('prd').value=brief(chosen,sets[activeSet].title,sets[activeSet].intent)
- storeDraft();$('actionMsg').textContent='本地规则草案已生成，可直接编辑。'
+ storeDraft();$('actionMsg').textContent='已根据所选证据生成草案，可直接编辑。'
 }
 async function enrichPRD(){
  if(!chosen.length)return
@@ -94,7 +82,7 @@ async function enrichPRD(){
  try{
   let res=await generate(payload)
   if(n!==epoch||k!==draftKey())return
-  if(/^\s*(\{|```)/.test(res)||[...res.matchAll(/\[#(\d+)\]/g)].some(m=>!sel.slice(0,8).some(x=>x.id===+m[1])))throw Error('输出格式或证据编号异常，已保留原稿。')
+  if(!/\[#\d+\]/.test(res)||/^\s*(\{|```)/.test(res)||[...res.matchAll(/\[#(\d+)\]/g)].some(m=>!sel.slice(0,8).some(x=>x.id===+m[1])))throw Error('输出格式或证据编号异常，已保留原稿。')
   $('prd').value=($('prd').value||brief(sel,sets[activeSet].title,sets[activeSet].intent))+'\n\n## Dify 补充建议（待复核）\n\n'+res
   storeDraft();$('actionMsg').textContent='已追加云端建议，原有编辑内容已保留。'
  }catch(e){if(n===epoch)$('actionMsg').textContent=e.message}

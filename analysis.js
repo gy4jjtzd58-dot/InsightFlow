@@ -15,17 +15,6 @@ const conceptSets=[
 ['界面体验','界面 排版 布局 入口 按钮 页面 操作']
 ].map(([tag,s])=>[tag,s.split(' ')])
 const concepts=t=>conceptSets.flatMap(([,a],i)=>a.some(s=>t.toLowerCase().includes(s))?[i]:[])
-function topicOf(t){if(intentOf(t)>=0)return intents[intentOf(t)][1];
- let c=concepts(t)
- for(let i of [0,1,2,6,7,8,9,10,11,3,5,4])if(c.includes(i))return conceptSets[i][0]
- return categories(t)[0]||'其他'
-}
-function moodOf(t,s){
- if(s)return guess(t,s)
- if(/不再闪退|不再卡顿|不再出错|不再失败|不会闪退|不卡顿|没有广告/.test(t)&&!/但是|可是|不过/.test(t))return '正面'
- if(/传不上|发不上|闪退|卡住|听不懂|半天|没印象|瞎编|捏造|虚构|又扣|不靠谱|白屏|崩了|登不上|收不到|转圈|消失|很差|太小|乱答/.test(t))return '负面'
- return guess(t,s)
-}
 function grams(t){let s=t.toLowerCase().replace(/[，。？！\s、]/g,'');return new Set(s.length<2?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)))}
 function searchDocs(rows,q){
  const tokens=grams(q),wanted=concepts(q),tags=categories(q).filter(t=>q.includes(t)||!wanted.length)
@@ -38,7 +27,7 @@ function searchDocs(rows,q){
  return rows.map(x=>{
   let ws=grams(x.text.slice(0,1200)),both=[...tokens].filter(w=>ws.has(w)),cs=concepts(x.text)
   let exact=both.filter(w=>!['什么','有什','怎么','用户','如何','问题','反馈','不满','哪些','为什么','情况','建议','希望','可以','需要','想要','当前','主要','原因','是否','使用','投诉','最近','功能','关于','一下'].includes(w))
-  let match=cs.filter(k=>wanted.includes(k)),theme=(schemes5[0]&&q.includes(x.topic)&&x.topic!=="其他")||tags.includes(x.topic)||(q.includes('文件')&&x.topic==='文件处理')
+  let match=cs.filter(k=>wanted.includes(k)),theme=x.sem6?.points.some(p=>q.includes(p.topic)||q.includes(p.aspect))||(schemes5[0]&&q.includes(x.topic)&&x.topic!=="其他")||tags.includes(x.topic)||(q.includes('文件')&&x.topic==='文件处理')
   let cosine=exact.reduce((a,w)=>a+weight(w),0)/(queryNorm*norm(ws))
   let score=0.48*match.length+0.28*theme+cosine
   if(match.some(k=>conceptSets[k][0]===x.topic))score+=0.08
@@ -50,6 +39,8 @@ function searchDocs(rows,q){
 const mask=t=>String(t).replace(/[\w.+-]+@[\w.-]+\.\w+/g,'[邮箱]').replace(/(?:\+?86[- ]?)?1[3-9]\d{9}/g,'[手机]').replace(/(?:sk|app)-[a-zA-Z0-9_-]{10,}/g,'[密钥]')
 let sessionKey='',lastTrace='',lastEvidence=[]
 function investigate(rows,q,opts={}){
+ rows=rows.filter(x=>!['无关','低信息'].includes(kind6(x)))
+
  let trace=['筛选范围 '+rows.length+' 条']
  let dim=opts.dimension||(/版本/.test(q)?'version':/产品|竞品/.test(q)?'product':'topic')
  let rate=/占比|比例|负面率|差评率|好评率|比率|百分比/.test(q)
@@ -58,6 +49,18 @@ function investigate(rows,q,opts={}){
  let topical=opts.topical??(subjects.length||categories(q).length||!broad)
  let ranked=topical?searchDocs(rows,opts.search||q):rows.map(x=>({x,why:'按分组抽样'}))
  if(topical)trace.push('TF-IDF + 概念扩展 '+ranked.length+' 条候选')
+ if(dim==='topic'&&rows.some(x=>x.sem6)){
+  let named=topics.filter(t=>q.includes(t)||tagsFor6(q).includes(t))
+  ranked=ranked.flatMap(r=>{
+   let x=r.x
+   if(!x.sem6)return ['泛好评','泛差评','低信息','无关'].includes(kind6(x))?[]:[r]
+   return [...new Set(x.sem6.points.map(p=>p.topic))].filter(t=>!named.length||named.includes(t)).map(t=>{
+    let ps=x.sem6.points.filter(p=>p.topic===t),p=ps.find(p=>p.mood===mood)||ps.find(p=>p.mood==='负面')||ps[0]
+    return {...r,x:{...x,topic:t,mood:p.mood,text:ps.filter(z=>z.mood===p.mood).map(z=>z.quote).join('；')}}
+   })
+  })
+  trace.push('按评论和主题分别计数')
+ }
  let base=ranked.map(r=>r.x),hits=ranked.filter(r=>!mood||r.x.mood===mood)
  if(mood)trace.push(mood+'反馈 '+hits.length+' 条')
  let by=dim==='version'?x=>(x.product||'未标产品')+' / '+(x.version||'未标版本'):x=>x[dim]||'未标注'
@@ -98,6 +101,8 @@ function connect(k){
  sessionKey=k;$('token').value='';$('settings').close();$('keyerr').textContent='';$('config').textContent=k?'Dify 已配置':'连接 Dify';$('cloud').checked=!!k
 }
 async function ask(){
+ const rs=all.filter(x=>matches6(x)&&ready6(x))
+ if(!rs.length){$('result').textContent='当前没有已确认的分析结果，请先完成 AI 分析。';return}
  let q=$('question').value.trim().slice(0,500),r=++rev
  $('result').textContent='';$('refs').innerHTML='';currentPayload='';$('trace').textContent='';lastEvidence=[]
  if(!q||!rs.length){$('result').textContent='请输入问题并确认筛选结果非空。';return}

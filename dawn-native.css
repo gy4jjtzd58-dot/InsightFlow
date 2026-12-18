@@ -1,0 +1,36 @@
+/* Adapted from DawnUI (csuyincs-creator/dawnui @ adbee9041d7f74d7f44da250656eef1cdcaa86be)
+Required Notice: Copyright 2026 清晨方白晓 (Fang Baixiao in the morning)
+https://polyformproject.org/licenses/noncommercial/1.0.0
+*/
+.ut-line { position: absolute; bottom: 0; height: 3px; border-radius: 2px; background: #fff; }
+.er-eye { display: grid; color: #ddd; }
+.er-eye svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.er .slash { stroke-dasharray: 23; stroke-dashoffset: 0; transition: stroke-dashoffset .35s; }
+.er.show .slash { stroke-dashoffset: 23; }
+.cpy-btn .ic, .cpy-btn .tx { display: grid; overflow: hidden; white-space: nowrap; }
+.cpy-btn .ic > span, .cpy-btn .tx > span { grid-area: 1 / 1; display: grid; transition: transform .4s var(--spring), opacity .25s; }
+.cpy-btn .b { transform: translateY(100%); opacity: 0; }
+.cpy.done .cpy-btn .a { transform: translateY(-100%); opacity: 0; }
+.cpy.done .cpy-btn .b { transform: none; opacity: 1; }
+.e8-bt-b { position: absolute; right: 7px; bottom: 7px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #efefef; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+.e8-bt-b > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); }
+.e8-bt-b circle { fill: none; stroke-width: 2.5; }
+.e8-bt-b .t { stroke: rgba(0, 0, 0, .14); }
+.e8-bt-b .p { stroke: #111; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.e8-bt-b .a { fill: none; stroke: #111; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.e8-dz { position: relative; display: grid; place-items: center; width: 120px; height: 84px; }
+.e8-dz > svg { position: absolute; inset: 0; }
+.e8-dz rect { fill: rgba(255, 255, 255, .02); stroke: #666; stroke-width: 2; stroke-dasharray: 7 6; transition: stroke .3s, fill .3s; }
+.e8-dz.in rect { stroke: #bdbdbd; }
+.e8-dz.done rect { stroke: #f2f2f2; stroke-dasharray: none; fill: rgba(255, 255, 255, .07); }
+.e8-dz .f, .e8-dz .u { grid-area: 1 / 1; display: grid; }
+.e8-dz .f { color: #f2f2f2; opacity: 0; }
+.e8-dz .u { color: #777; transition: opacity .25s, transform .3s; }
+.e8-dz.in .u { opacity: 0; transform: translateY(-6px); }
+.e8-sb-top { height: 18px; padding: 4px 6px; }
+.e8-sb-top b { position: relative; display: block; width: 15px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px #bdbdbd; overflow: hidden; }
+.e8-sb-top i { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #bdbdbd; transition: width .45s cubic-bezier(.3, 1.2, .5, 1); }
+.e8-sb.mini .e8-sb-top i { width: 2.5px; }
+.d9-roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
+.d9-roll span { display: block; }
+.d9-roll span + span { position: absolute; right: 0; top: 0; }

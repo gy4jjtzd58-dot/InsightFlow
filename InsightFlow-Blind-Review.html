@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InsightFlow · 分类盲评</title>
+<style>body{max-width:860px;margin:auto;padding:30px 18px;font:15px/1.7 "Microsoft YaHei",sans-serif;background:#f7f8fc;color:#21304b}main,article{padding:22px;background:white;border:1px solid #e3e5ec;border-radius:16px;margin:14px 0}button,select,input{font:inherit;padding:6px 10px;border:1px solid #dfe2ee;border-radius:9px;background:white;max-width:100%}button{cursor:pointer;color:#5148bd}button.primary{background:#6153d6;color:white}h1{font-size:24px}small{color:#676c88}p{white-space:pre-wrap;overflow-wrap:anywhere}#body{font-size:18px;background:#f6f5ff;padding:18px}label{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}#tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:12px 0}#msg{color:#a63135}progress{width:100%}button:disabled{opacity:.4}</style>
+<h1>InsightFlow　/　豆包评论盲评</h1>
+<small>本地离线 · 每组 150 条 · 不显示模型判断与用户星级 · 无 API 调用</small>
+<article><label>载入最初保存的 1,941 条项目 JSON<input type="file" id="input" accept=".json"></label>
+<p>只读取本地文件，正文与记录顺序须和抽样时一致。请先完成开发集标注，冻结方案后再核验测试集。测试集选自原版已应用记录，不能代表未处理和待复核样本。</p>
+<label>恢复人工进度<input id="resume" type="file" accept=".json"></label><p id="msg"></p></article>
+<main hidden id="panel">
+<select id="part"><option value="dev">开发集</option><option value="test">独立复核集</option></select> <span id="count"></span><progress id="bar" max="150"></progress>
+<p id="body"></p><label>评论类型 <select id="kind"></select></label> <label>整体情绪 <select id="mood"></select></label>
+<p>有明确功能、场景或问题时选具体反馈，纯赞美与纯抱怨不要强行分主题。未涉及的主题留空。正面与负面并存选混合，建议本身为中性。计算和事实错误归准确性，未按明确要求执行归指令理解，讲解步骤归教育辅导，同一问题勿重复标注。</p>
+<div id="tags"></div>
+<button id="prev">上一条</button> <button id="next" class="primary">保存并继续</button> <button id="export">导出标注进度</button> <button id="check">计算已标完组的指标</button>
+<p>关闭页面前导出进度。标注文件只含编号与标签。可载入另一版同序项目进行对照。</p><p id="results"></p></main>
+<script>
+const plan={"dev": [470, 406, 837, 1680, 468, 1668, 1107, 451, 91, 1354, 1492, 1452, 1554, 492, 1320, 1671, 1101, 1592, 224, 1682, 1155, 920, 1072, 370, 423, 1048, 1256, 1702, 333, 354, 1879, 593, 1508, 929, 1403, 384, 832, 460, 1461, 1542, 716, 477, 1198, 1199, 511, 54, 822, 1767, 841, 270, 1021, 94, 1910, 1608, 1769, 675, 1631, 234, 408, 469, 490, 534, 47, 1133, 1045, 942, 901, 1496, 1089, 1867, 1294, 748, 1763, 536, 916, 1652, 1654, 1580, 1009, 1295, 778, 1164, 1495, 1218, 491, 1624, 1343, 1010, 1018, 969, 197, 607, 101, 1588, 1, 1469, 710, 1310, 1872, 285, 1643, 55, 766, 412, 25, 1635, 219, 1075, 1686, 1014, 807, 1929, 217, 1213, 1447, 895, 696, 1914, 1678, 193, 1660, 11, 336, 986, 713, 176, 1882, 1484, 1273, 174, 821, 153, 880, 1013, 1223, 1373, 356, 1691, 1306, 1203, 743, 357, 703, 322, 488, 1420, 388, 919, 736, 855], "test": [149, 1154, 1274, 1489, 542, 797, 514, 816, 1285, 1158, 1324, 912, 134, 1237, 124, 1380, 571, 10, 802, 924, 41, 861, 299, 1130, 600, 1393, 201, 1325, 655, 1196, 1434, 1277, 1493, 362, 1491, 1587, 1129, 974, 1814, 1922, 829, 40, 806, 130, 334, 1395, 1593, 1201, 1436, 70, 826, 1533, 1565, 1480, 1019, 1512, 1900, 1717, 668, 1694, 944, 532, 138, 1302, 1117, 1451, 1466, 1674, 455, 783, 547, 509, 808, 359, 1332, 400, 1462, 1831, 838, 1621, 733, 84, 643, 1571, 1437, 741, 1723, 32, 1457, 442, 931, 177, 1182, 65, 1425, 1792, 22, 1238, 1398, 1251, 1858, 1259, 1536, 1214, 771, 1099, 271, 151, 876, 1035, 128, 1033, 1378, 1584, 850, 1053, 1333, 462, 1140, 810, 1097, 1120, 129, 301, 813, 385, 1878, 1897, 886, 1793, 1906, 575, 330, 1357, 923, 1115, 20, 990, 1743, 824, 1348, 171, 1509, 1620, 647, 1029, 53, 1939, 1749, 1926], "digest": "bb50cd35f26312e6ff12ff2beced86e4f8ae7dbd2309acb52985e721d8cdf575"},names=["文件处理", "记忆与历史", "回答质量", "速度与稳定性", "语音交互", "账号与付费", "界面体验", "图像生成", "智能体与角色", "内容创作", "准确性与幻觉", "指令理解", "情绪与语气", "更新与回归", "教育辅导", "视频创作", "内容安全"],$=k=>document.getElementById(k),moods=['正面','负面','中性','混合'],types=['具体反馈','泛好评','泛差评','无关','低信息','主题缺口']
+let rows=[],answers={},index=0
+const ids=()=>plan[$('part').value]
+function options(el,arr){for(let v of ['',...arr])el.add(new Option(v||'请选择',v))}
+options($('kind'),types);options($('mood'),moods)
+let tags=names.map(t=>{let l=document.createElement('label'),s=document.createElement('select');l.textContent=t;options(s,moods);l.append(s);$('tags').append(l);return s})
+function show(){
+ if(!rows.length)return
+ const list=ids(),id=list[index],a=answers[id],n=list.filter(i=>answers[i]).length
+ $('count').textContent='第 '+(index+1)+' 条 · 已标 '+n+'/150'
+ $('bar').value=n;$('body').textContent=rows[id-1].text
+ $('kind').value=a?.type||'';$('mood').value=a?.mood||''
+ tags.forEach((s,i)=>s.value=a?.tags[names[i]]||'')
+ $('check').disabled=n!==150;$('prev').disabled=!index
+ $('msg').textContent='';$('results').textContent=''
+}
+function reset(){index=Math.max(0,ids().findIndex(i=>!answers[i]));show()}
+$('input').onchange=async e=>{
+ try{
+ let data=JSON.parse(await e.target.files[0].text()),r=data.rows
+ if(r.length!==1941||!r.every((x,i)=>x.id===i+1))throw Error()
+ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(r.map(x=>x.text))))
+ if(Array.from(new Uint8Array(h),v=>v.toString(16).padStart(2,'0')).join('')!==plan.digest)throw Error()
+ rows=r;$('panel').hidden=false;reset()
+ }catch{rows=[];$('panel').hidden=true;$('msg').textContent='项目不匹配。请选择原始项目 JSON，不要选择脱敏示例。'}
+}
+$('part').onchange=reset;$('prev').onclick=()=>{if(index)index--;show()}
+function valid(a){
+ if(!a||!types.includes(a.type)||!moods.includes(a.mood)||!a.tags||typeof a.tags!=='object')return false
+ let entries=Object.entries(a.tags)
+ if(entries.some(([k,v])=>!names.includes(k)||!moods.includes(v)))return false
+ if(a.type==='具体反馈'){
+  let pos=entries.some(([,v])=>['正面','混合'].includes(v)),neg=entries.some(([,v])=>['负面','混合'].includes(v))
+  return entries.length>0&&a.mood===(pos&&neg?'混合':pos?'正面':neg?'负面':'中性')
+ }
+ return !entries.length&&(a.type==='主题缺口'||a.mood===({'泛好评':'正面','泛差评':'负面'}[a.type]||'中性'))
+}
+$('next').onclick=()=>{
+ let a={type:$('kind').value,mood:$('mood').value,tags:Object.fromEntries(tags.flatMap((s,i)=>s.value?[[names[i],s.value]]:[]))}
+ if(!valid(a)){alert('请检查类型、整体情绪与各主题情绪是否一致');return}
+ answers[ids()[index]]=a;if(index<149)index++;else index=Math.max(0,ids().findIndex(i=>!answers[i]));show()
+}
+$('export').onclick=()=>{
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({digest:plan.digest,answers})]));a.download='InsightFlow-gold.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('resume').onchange=async e=>{
+ try{let d=JSON.parse(await e.target.files[0].text())
+ if(d.digest!==plan.digest||!Object.entries(d.answers).every(([k,v])=>[...plan.dev,...plan.test].includes(+k)&&valid(v)))throw Error()
+ answers=d.answers;reset()
+ }catch{$('msg').textContent='无法读取人工标注进度。'}
+}
+function score(){
+ let n=0,tp=0,fp=0,fn=0,sent=0,specific=0,neg=0,hit=0,good=0,leak=0,excluded=[],diff=[]
+ for(let i of ids()){
+  let a=answers[i],x=rows[i-1],b=x.sem6
+  if(!valid(a))throw Error()
+  if(!b||x.pending6||x.fail6||x.cache6||x.recovery64||b.source!=='模型'){excluded.push(i);continue}
+  n++;sent+=a.mood===b.mood
+  specific+=['具体反馈','主题缺口'].includes(a.type)===['具体反馈','主题缺口'].includes(b.type)
+  let u=Object.keys(a.tags),v=[...new Set(b.points.map(p=>p.topic))]
+  tp+=u.filter(k=>v.includes(k)).length;fp+=v.filter(k=>!u.includes(k)).length;fn+=u.filter(k=>!v.includes(k)).length
+  let negatives=u.filter(k=>['负面','混合'].includes(a.tags[k])),pred=new Set(b.points.filter(p=>p.mood==='负面').map(p=>p.topic))
+  neg+=negatives.length;hit+=negatives.filter(k=>pred.has(k)).length
+  if(a.type==='泛好评'){good++;leak+=b.points.some(p=>p.mood==='负面'||p.intent==='功能建议')}
+  if(a.mood!==b.mood||a.type!==b.type||u.length!==v.length||u.some(k=>!v.includes(k))||pred.size!==negatives.length||negatives.some(k=>!pred.has(k)))diff.push(i)
+ }
+ const f=(a,b)=>b?(100*a/b).toFixed(1)+'% ('+a+'/'+b+')':'无样本'
+ return ['已应用的模型预测 '+n+'/150','有效反馈识别 '+f(specific,n),'情绪准确率 '+f(sent,n),'主题微平均 F1 '+f(2*tp,2*tp+fp+fn),'负面主题召回 '+f(hit,neg),'泛好评误入需求池 '+f(leak,good),'排除编号 '+excluded.join('、'),'差异编号 '+diff.join('、')].join('\n')
+}
+$('check').onclick=()=>{$('results').textContent=score()}
+</script></html>

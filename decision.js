@@ -2,12 +2,12 @@ const archive4=__HISTORY__
 const methods4={tfidf:'TF-IDF 余弦',bm25:'BM25',hybrid:'BM25 + 主题词'}
 let prefs4={},board,sourceText=null,openJ=0,proofPage=0
 function validParams(a){
- return Array.isArray(a)&&a.length===3&&a.every(Number.isInteger)&&a[0]>=1&&a[0]<=5&&[30,50,70,90,100].includes(a[1])&&a[2]>=1&&a[2]<=100
+ return Array.isArray(a)&&a.length===3&&a.every(Number.isInteger)&&a[0]>=1&&a[0]<=5&&a[1]>=0&&a[1]<=100&&a[2]>=1&&a[2]<=100
 }
 function readPrefs(data){
  let safe={}
  for(let [k,v] of Object.entries(data||{})){
-  if(/^[ah](?:[0-9]|[12][0-9])$/.test(k)&&validParams(v))safe[k]=v
+  if(/^[ah](?:[0-9]|[12][0-9])$/.test(k)&&Array.isArray(v)&&validParams(v.map((n,i)=>n===null&&k[0]==='a'?[3,70,3][i]:n)))safe[k]=v
   if(/^[ah](?:[0-9]|[12][0-9])-\d{1,5}$/.test(k)&&v===true)safe[k]=true
  }
  return safe
@@ -16,19 +16,24 @@ function isArchive(){return $('boardData').value!=='own'}
 function rankFeedback(arch,period,rows,prefs){
  let prefix=arch?'h':'a',names=arch?(schemes5[1]?.map(r=>r.name)||archive4.topics.map(t=>t[0])):topics
  let data=arch?archive4.data.filter(x=>!period||x[1].slice(5,7)===period).map(([id,day,score,tags])=>({id,day,score,tags:historyTags5(id,tags),bad:score<3})):
- rows.map(x=>({...x,bad:x.mood==='负面',tags:x.topic==='其他'?[]:[topics.indexOf(x.topic)]}))
+ rows.filter(x=>ready6(x)&&['具体反馈','主题缺口'].includes(kind6(x))).map(x=>({...x,bad:neg([x])>0,tags:[...new Set(focusPoints6(x).map(p=>topics.indexOf(p.topic)))]}))
  let untagged=data.filter(x=>!x.tags.length),bad=data.filter(x=>x.bad)
  let ranks=names.map((label,j)=>{
-  let key=prefix+j,items=data.filter(x=>x.tags.includes(j)),use=items.filter(x=>!prefs[key+'-'+x.id]),n=use.filter(x=>x.bad).length
-  let [impact,trust,days]=prefs[key]||[3,70,3]
-  return {label,j,key,items,use,n,impact,trust,days,score:n*impact*trust/100/days}
+  let key=prefix+j,items=data.filter(x=>x.tags.includes(j)).map(x=>arch?x:{...x,bad:focusPoints6(x).some(p=>p.topic===label&&action6(p)),mood:[...new Set(focusPoints6(x).filter(p=>p.topic===label).map(p=>p.mood+' '+p.intent))].join('、')}),use=items.filter(x=>!prefs[key+'-'+x.id]),n=use.filter(x=>x.bad).length
+  const stats=arch?{impact:3,trust:70,days:3}:assess64(label,use)
+  const auto=[stats.impact,stats.trust,stats.days]
+  let [impact,trust,days]=auto.map((v,i)=>prefs[key]?.[i]??v)
+  return {...stats,label,j,key,items,use,n,auto,impact,trust,days,score:n*impact*trust/100/days}
  }).filter(g=>g.items.length).sort((a,b)=>b.score-a.score||b.n-a.n||a.j-b.j)
  return {arch,data,bad,untagged,ranks}
 }
 function changeRank(j,i,val){
  let g=board.ranks.find(r=>r.j===j),arr=[g.impact,g.trust,g.days]
  arr[i]=Number(val)
- if(validParams(arr))prefs4[g.key]=arr
+ if(validParams(arr)){
+  if(board.arch)prefs4[g.key]=arr
+  else{let v=prefs4[g.key]?.slice()||[null,null,null];v[i]=arr[i];prefs4[g.key]=v}
+ }
  else toast('人日请输入 1 至 100 的整数')
  renderBoard()
 }
@@ -39,28 +44,35 @@ function resetRank(){
 function param4(g,i,arr,val){
  return '<select aria-label="'+g.label+['严重度','把握度'][i]+'" onchange="changeRank('+g.j+','+i+',this.value)">'+arr.map(x=>'<option value="'+x+'" '+(x===val?'selected':'')+'>'+x+(i?'%':'')+'</option>').join('')+'</select>'
 }
+function toPrd6(){
+ let t=board.ranks[0].label
+ $('topic').value=t;refresh();page(5)
+ if(chosen.length&&!$('prd').value){if(all[0]?.demo63&&t==='回答质量'&&anchor63.every(id=>chosen.some(x=>x.id===id)))showcase63();else writePRD()}
+}
 function renderBoard(){
  let arch=isArchive()
- board=rankFeedback(arch,$('period').value,rs,prefs4)
+ $('toPrd6').hidden=arch;board=rankFeedback(arch,$('period').value,rs,prefs4)
  let {data,bad,untagged,ranks}=board,g=ranks[0],n=data.length,k=untagged.filter(x=>x.bad).length
  $('period').hidden=$('archiveTools').hidden=!arch
  $('origin').href=archive4.source
  document.querySelector('.filters').hidden=arch
  document.querySelector('.dataset').hidden=arch
  $('source').textContent=arch?'ChatGPT 公开评论  /  2023 年历史快照  /  2,058 条原始记录，去重后 2,030 条':name+'  /  工作区共 '+all.length+' 条，跟随当前筛选'
- $('scope4').textContent=arch?'按词表匹配 12 个主题，一条评论可命中多项。低星指 1–2 星，不代表每项都是投诉。关联原始文件后可本地查看正文。':'每条反馈取一个主主题，以明细页情绪为准。「其他」单列为未覆盖，修正后自动重算。'
+ $('scope4').textContent=arch?'按词表匹配 12 个主题，一条评论可命中多项。低星指 1–2 星，不代表每项都是投诉。关联原始文件后可本地查看正文。':'按主题分别计算负面观点或功能建议，同一评论在同一主题只计一次。排除泛评价、无关、低信息、暂存及失败项。仅统计确认后的结果。'
  if(arch&&schemes5[1])$('scope4').textContent='已应用 '+schemes5[1].length+' 个自定义主题 · 一条可命中多项。低星指 1–2 星。'
- $('kpis').innerHTML=[['样本量',n,arch?'条去重评论':'条筛选结果'],[arch?'低星评论':'负面反馈',bad.length,'占样本 '+pct(bad.length,n)],['主题覆盖率',pct(n-untagged.length,n),'已覆盖 '+(n-untagged.length)+' 条'],['待归类',untagged.length,'其中 '+k+' 条'+(arch?'低星':'负面')]].map(([label,v,note])=>'<article><small>'+label+'</small><strong>'+v+'</strong><small>'+note+'</small></article>').join('')
- $('leading').textContent=g?.n?g.label:'暂无可排序的负面信号'
- $('why4').textContent=g?.n?g.n+' 条'+(arch?'低星':'负面')+' × 严重度 '+g.impact+' × 把握度 '+g.trust+'% ÷ '+g.days+' 人日 = '+g.score.toFixed(2)+' 分。'+(arch&&!schemes5[1]&&g.j===1?'先分开核查验证码收不到和登录页面卡住两类情况。':'先核对原文，再决定是否进入排期。'):'请调整筛选，或检查尚未归类的反馈。'
+ $('kpis').innerHTML=[['样本量',n,arch?'条去重评论':'条可分析记录'],[arch?'低星评论':'负面反馈',bad.length,'占样本 '+pct(bad.length,n)],['主题覆盖率',pct(n-untagged.length,n),'已覆盖 '+(n-untagged.length)+' 条'],['待归类',untagged.length,'其中 '+k+' 条'+(arch?'低星':'负面')]].map(([label,v,note])=>'<article><small>'+label+'</small><strong>'+v+'</strong><small>'+note+'</small></article>').join('')
+ $('leading').textContent=g?.n?g.label:'暂无可排序的需求信号'
+ $('why4').textContent=g?.n?g.n+' 条'+(arch?'低星':'需求')+' × 严重度 '+g.impact+' × 把握度 '+g.trust+'% ÷ '+g.days+' 人日 = '+g.score.toFixed(2)+' 分。'+(arch&&!schemes5[1]&&g.j===1?'先分开核查验证码收不到和登录页面卡住两类情况。':'先核对原文，再决定是否进入排期。'):'请调整筛选，或检查尚未归类的反馈。'
+ if(!arch&&g?.n)$('why4').textContent+=' '+g.top+'。'
  $('jump4').hidden=!g?.n
  $('unclear').disabled=!untagged.length
- $('formula4').textContent='得分 = '+(arch?'低星':'负面')+'条数 × 严重度 × 把握度 ÷ 人日。可直接调整后三项，默认值仅作演示。点击主题核对并排除误判。'
- $('rankTable').innerHTML=ranks.length?'<table><thead><tr><th>排名</th><th>主题 / 证据</th><th>'+(arch?'低星':'负面')+' / 纳入</th><th>严重度</th><th>把握度</th><th>人日</th><th>得分</th></tr></thead><tbody>'+ranks.map((r,i)=>'<tr><td>'+String(i+1).padStart(2,'0')+'</td><td><button class="link" onclick="showRows('+r.j+')">'+r.label+' ↗</button>'+(r.items.length===r.use.length?'':'<small>已排除 '+(r.items.length-r.use.length)+'</small>')+'</td><td><b>'+r.n+'</b> / '+r.use.length+'</td><td>'+param4(r,0,[1,2,3,4,5],r.impact)+'</td><td>'+param4(r,1,[30,50,70,90,100],r.trust)+'</td><td><input type="number" min="1" max="100" aria-label="'+r.label+'人日" value="'+r.days+'" onchange="changeRank('+r.j+',2,this.value)"></td><td><b>'+r.score.toFixed(2)+'</b><div class="meter4"><div style="width:'+(100*r.score/(g.score||1))+'%"></div></div></td></tr>').join('')+'</tbody></table>':'<p>没有命中主题，可先查看未覆盖明细。</p>'
+ $('formula4').textContent='得分 = '+(arch?'低星':'需求')+'条数 × 严重度 × 把握度 ÷ 人日。后三项可手动调整。工作区点击评分依据查看自动估计。点击主题核对并排除误判。'
+ $('rankTable').innerHTML=ranks.length?'<table><thead><tr><th>排名</th><th>主题 / 证据</th><th>'+(arch?'低星':'需求')+' / 纳入</th><th>严重度</th><th>把握度</th><th>人日</th><th>得分</th></tr></thead><tbody>'+ranks.map((r,i)=>'<tr><td>'+String(i+1).padStart(2,'0')+'</td><td><button class="link" onclick="showRows('+r.j+')">'+r.label+' ↗</button>'+(arch?'':'<button class="link" onclick="details64('+r.j+')">评分依据</button>')+(r.items.length===r.use.length?'':'<small>已排除 '+(r.items.length-r.use.length)+'</small>')+'</td><td><b>'+r.n+'</b> / '+r.use.length+'</td><td>'+param4(r,0,[1,2,3,4,5],r.impact)+'</td><td>'+param4(r,1,[...new Set([r.trust,30,50,70,90,100])].sort((a,b)=>a-b),r.trust)+'</td><td><input type="number" min="1" max="100" aria-label="'+r.label+'人日" value="'+r.days+'" onchange="changeRank('+r.j+',2,this.value)"></td><td><b>'+r.score.toFixed(2)+'</b><div class="meter4"><div style="width:'+(100*r.score/(g.score||1))+'%"></div></div></td></tr>').join('')+'</tbody></table>':'<p>没有命中主题，可先查看未覆盖明细。</p>'
+ window.dawn?.rank()
 }
 function flag4(id,exclude){
  let key=board.ranks.find(x=>x.j===openJ).key+'-'+id
- if(exclude)prefs4[key]=true
+ if(corpus.length)invalidate();if(exclude)prefs4[key]=true
  else delete prefs4[key]
  renderBoard()
  showRows(openJ,proofPage)
@@ -75,6 +87,7 @@ function showRows(j,p=0){
   return '<div class="line"><div class="split"><small>#'+x.id+' · '+esc(x.day||'无日期')+' · '+(board.arch?x.score+' 星':esc(x.product)+' · '+x.mood)+'</small>'+(group?'<label><input type="checkbox" '+(prefs4[group.key+'-'+x.id]?'':'checked')+' onchange="flag4('+x.id+',!this.checked)"> 纳入</label>':'')+'</div>'+(t?'<p>'+esc(t)+'</p>':'')+'</div>'
  }).join('')
  $('prev4').disabled=p<=0;$('next4').disabled=(p+1)*10>=a.length;$('proofNum').textContent=(p+1)+' / '+Math.ceil(a.length/10)
+ window.dawn?.proof(p,a.length)
  if(!$('proof4').open)$('proof4').showModal()
 }
 async function verifyArchive(buf){
@@ -95,12 +108,12 @@ async function attachArchive(f){
  }catch(e){toast(e.message)}
 }
 function exportBoard(){
- let lines=['# 需求优先级', $('source').textContent,board.arch?($('period').value?'月份 2023-'+$('period').value:'2023-05-18 至 2023-06-25')+'\n\n'+archive4.source:'筛选 '+filters.concat('search').map(k=>$(k).value).filter(Boolean).join(' / '),
+ let lines=['# 需求优先级', $('source').textContent,board.arch?($('period').value?'月份 2023-'+$('period').value:'2023-05-18 至 2023-06-25')+'\n\n'+archive4.source:'筛选 '+filters.concat('kind6','intent6','search').map(k=>$(k).value).filter(Boolean).join(' / '),
  '本次样本 '+board.data.length+' 条，低星或负面 '+board.bad.length+' 条，未覆盖 '+board.untagged.length+' 条。',$('scope4').textContent,
  '按条数 × 严重度 × 把握度 ÷ 人日排序。参数为主观假设，不能推算受影响人数。',$('leading').textContent+' · '+$('why4').textContent,
- '|主题|低星或负面|纳入|严重度|把握度|人日|得分|已排除编号|\n|---|---:|---:|---:|---:|---:|---:|---|',
+ '|主题|低星或需求|纳入|严重度|把握度|人日|得分|已排除编号|\n|---|---:|---:|---:|---:|---:|---:|---|',
  ...board.ranks.map(r=>'|'+[r.label,r.n,r.use.length,r.impact,r.trust+'%',r.days,r.score.toFixed(2),r.items.filter(x=>prefs4[r.key+'-'+x.id]).map(x=>x.id).join('、')||'—'].join('|')+'|')]
- download('InsightFlow-需求排序.md',lines.slice(0,7).join('\n\n')+'\n\n'+lines.slice(7).join('\n'))
+ download('InsightFlow-需求排序.md',lines.slice(0,7).join('\n\n')+'\n\n'+lines.slice(7).join('\n')+(board.arch?'':'\n\n## 自动估计与人工设置\n'+board.ranks.map(g=>'### '+g.label+'\n'+why64(g)).join('\n\n')))
 }
 function metrics4(method){
  let tasks=archive4.scores.filter(s=>s.gold.length),empty=archive4.scores.filter(s=>!s.gold.length)
@@ -134,8 +147,8 @@ function showPlan4(){
  const r=board.ranks[0]
  const [hypothesis,task,metric,guard]=schemes5[+board.arch]?['「'+r.label+'」相关问题可能影响用户完成任务，请核查负面反馈与主题的关系。','根据关联反馈划分具体场景，复现最常见的阻断点，比较改进前后完成情况。','独立完成任务人数 / 尝试任务人数','误操作率、任务耗时']:plans4[board.arch?r.j:[9,7,5,2,6,4,8][r.j]]
  const ids=r.use.filter(x=>x.bad).slice(0,8).map(x=>'#'+x.id).join('、')
- $('planBody4').value=['# '+r.label+' · 验证计划', $('source').textContent,board.arch?($('period').value?'2023-'+$('period').value:'2023-05-18 至 2023-06-25')+' · '+archive4.source:'筛选 '+filters.concat('search').map(k=>$(k).value).filter(Boolean).join(' / '),
- '## 触发信号',r.n+' / '+r.use.length+' 条主题反馈为'+(board.arch?'低星':'负面')+'，本批共 '+board.data.length+' 条。编号示例 '+ids+'。请抽查原文并记录反例，排除无关条目。',
+ $('planBody4').value=['# '+r.label+' · 验证计划', $('source').textContent,board.arch?($('period').value?'2023-'+$('period').value:'2023-05-18 至 2023-06-25')+' · '+archive4.source:'筛选 '+filters.concat('kind6','intent6','search').map(k=>$(k).value).filter(Boolean).join(' / '),
+ '## 触发信号',r.n+' / '+r.use.length+' 条主题反馈为'+(board.arch?'低星':'需求')+'，本批共 '+board.data.length+' 条。编号示例 '+ids+'。请抽查原文并记录反例，排除无关条目。',
  '暂定优先级 '+r.n+' × '+r.impact+' × '+r.trust+'% ÷ '+r.days+' = '+r.score.toFixed(2)+'。参数有待研发和业务复核。',
  '## 待验证假设',hypothesis,'## 复现与验证',task,'## 主指标',metric,'## 护栏',guard,
  '## 决策条件','补充基线、最小有意义变化和护栏容忍范围。若无法复现或原因分散，先补访谈和日志；确认问题后再小流量验证。主指标达到预设改善且护栏未超限，才考虑扩大范围。'].join('\n\n')

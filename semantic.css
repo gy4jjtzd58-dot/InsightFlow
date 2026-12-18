@@ -1,0 +1,18 @@
+header nav button:last-child{order:0!important}
+dialog.wide6{width:min(790px,94vw);max-height:90vh;overflow:auto;padding:25px}
+.wide6 fieldset{border:none;margin:0;padding:0;min-width:0}
+.wide6 p,.wide6 details,.wide6 .row,#summary6{margin:12px 0;line-height:1.7}
+.wide6 summary{cursor:pointer;color:var(--accent,#645ad9)}
+.wide6 .scroll{max-height:235px;overflow:auto;margin:14px 0}
+.wide6 progress{width:100%;height:9px;accent-color:#7161d2}
+.wide6 input[type=number]{width:92px}
+.wide6 .point6{background:#f6f7fc;border-radius:12px;padding:12px;margin:10px 0}
+.point6 input{max-width:100%}
+.point6 .quote6{width:100%}
+#status6,#quality6,#raw6,#why6,.note6{overflow-wrap:anywhere;white-space:pre-line}
+#warn6,#why6{color:#a34b24}
+.note6{font-size:13px;line-height:1.8;margin:8px 0;color:#515973}
+#summary6{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#summary6 button{padding:4px 8px}
+#analyze6{background:#6556ce;color:white}
+@media(max-width:680px){.wide6 .row,main>.split>.row{flex-wrap:wrap}.wide6 select{max-width:100%}}

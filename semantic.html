@@ -1,0 +1,19 @@
+<dialog id="map6" class="wide6">
+<div class="split"><h2>核对导入字段</h2><button onclick="$('map6').close()">返回</button></div>
+<label>表头所在行 <select id="row6" onchange="map6Fields()"></select></label>
+<div id="fields6" class="row"></div><p>确认后将自动向 DeepSeek 发送全部评论并计费。请先核对正文、移除隐私信息。</p><p id="quality6"></p><div class="scroll" id="samples6"></div>
+<button class="primary" id="import6" onclick="commit6()">确认导入并自动分析全部评论</button></dialog>
+<dialog id="run6" class="wide6" oncancel="if(busy6)event.preventDefault()">
+<div class="split"><h2>DeepSeek 自动分析</h2><button id="close6" onclick="$('run6').close()">关闭</button></div>
+<p id="info62"></p>
+<fieldset id="params6">
+<label>DeepSeek API Key<input id="ds62" onkeydown="if(event.key==='Enter')start6()" type="password" autocomplete="off" placeholder="sk-… 仅在当前页面使用" style="width:100%"></label>
+<p>确认导入即发送本批所有评论至 DeepSeek，可能产生费用。自动遮盖常见手机号、邮箱及密钥，请先移除其他隐私。Flash 发现主题和分类，Pro 复核疑难项。每批最多 15 条，最多 3 批并行。</p>
+<div class="row"><button onclick="remember62()">仅本页配置</button><button id="forget62"  onclick="forget62()">清除密钥</button><button class="primary" id="start6" onclick="start6()">保存密钥并开始全量分析</button></div></fieldset>
+<progress id="progress6" max="1" value="0"></progress><p id="status6" role="status"></p>
+<div class="row"><button id="pause6" disabled onclick="stop6=true;this.disabled=true">本批后暂停</button><button id="cancel6" disabled onclick="cancel62()">取消后续请求</button><button onclick="saveWork()">保存项目与进度</button></div>
+</dialog>
+<dialog id="edit6" class="wide6"><div class="split"><h2>核对观点</h2><button onclick="$('edit6').close()">关闭</button></div><p id="raw6"></p><p id="why6"></p>
+<div class="row"><select id="type6" onchange="toggle6()"></select><select id="sent6"></select></div>
+<div id="points6"></div><button id="plus6" onclick="point6()">＋ 添加观点</button>
+<p id="warn6"></p><div class="row"><button class="primary" onclick="manual6()">确认人工标注</button><button onclick="reject6()">舍弃暂存结果</button></div></dialog>

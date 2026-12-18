@@ -4,3 +4,5 @@ __pycache__/
 *.key
 chatgpt_reviews.csv
 InsightFlow-project*.json
+
+node_modules/
